@@ -1,0 +1,147 @@
+name: FeeRegister APK Build
+
+"on":
+workflow_dispatch:
+push:
+branches:
+- main
+
+jobs:
+build:
+name: Build Android APK
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
+
+  - name: Setup Java 17
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
+
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
+    with:
+      gradle-version: '8.9'
+
+  - name: Prepare Android project
+    shell: bash
+    run: |
+      set -e
+
+      mkdir -p buildsrc/app/src/main/assets
+      mkdir -p buildsrc/app/src/main/java/com/feeregister/app
+
+      HTML=$(find . -maxdepth 2 -type f -name '*.html' | head -n 1)
+
+      if [ -z "$HTML" ]; then
+        echo "HTML file not found!"
+        exit 1
+      fi
+
+      cp "$HTML" buildsrc/app/src/main/assets/index.html
+
+      cat > buildsrc/settings.gradle <<'EOF'
+      pluginManagement {
+          repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+          }
+      }
+      dependencyResolutionManagement {
+          repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+          repositories {
+              google()
+              mavenCentral()
+          }
+      }
+      rootProject.name = "FeeRegister"
+      include ':app'
+      EOF
+
+      cat > buildsrc/build.gradle <<'EOF'
+      plugins {
+          id 'com.android.application' version '8.7.3' apply false
+      }
+      EOF
+
+      cat > buildsrc/app/build.gradle <<'EOF'
+      plugins {
+          id 'com.android.application'
+      }
+
+      android {
+          namespace 'com.feeregister.app'
+          compileSdk 35
+
+          defaultConfig {
+              applicationId 'com.feeregister.app'
+              minSdk 23
+              targetSdk 35
+              versionCode 1
+              versionName '1.0'
+          }
+      }
+      EOF
+
+      cat > buildsrc/app/src/main/AndroidManifest.xml <<'EOF'
+      <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          <uses-permission android:name="android.permission.INTERNET"/>
+          <application
+              android:theme="@android:style/Theme.Material.Light.NoActionBar"
+              android:label="FeeRegister"
+              android:usesCleartextTraffic="true">
+              <activity
+                  android:name=".MainActivity"
+                  android:exported="true">
+                  <intent-filter>
+                      <action android:name="android.intent.action.MAIN"/>
+                      <category android:name="android.intent.category.LAUNCHER"/>
+                  </intent-filter>
+              </activity>
+          </application>
+      </manifest>
+      EOF
+
+      cat > buildsrc/app/src/main/java/com/feeregister/app/MainActivity.java <<'EOF'
+      package com.feeregister.app;
+
+      import android.app.Activity;
+      import android.os.Bundle;
+      import android.webkit.WebView;
+      import android.webkit.WebSettings;
+      import android.webkit.WebViewClient;
+
+      public class MainActivity extends Activity {
+          @Override
+          protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              WebView web = new WebView(this);
+              WebSettings settings = web.getSettings();
+              settings.setJavaScriptEnabled(true);
+              settings.setDomStorageEnabled(true);
+              web.setWebViewClient(new WebViewClient());
+              setContentView(web);
+              web.loadUrl("file:///android_asset/index.html");
+          }
+
+          @Override
+          public void onBackPressed() {
+              super.onBackPressed();
+          }
+      }
+      EOF
+
+  - name: Build APK
+    working-directory: buildsrc
+    run: gradle assembleDebug
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: FeeRegister-APK
+      path: buildsrc/app/build/outputs/apk/debug/app-debug.apk
+      if-no-files-found: error
