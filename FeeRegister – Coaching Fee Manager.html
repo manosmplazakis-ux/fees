@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FeeRegister – Coaching Fee Manager</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<meta name="claude:search" content="A fee manager for coaching and tuition classes. Add students, record monthly fee payments, see pending amounts and send WhatsApp reminders. Styled like a clean class register.">
+<style>
+:root{--bg:#eef2f0;--card:#fff;--ink:#14261f;--mute:#5c6f66;--line:#d3ddd8;--brand:#0f5c43;--on:#fff;--due:#a8361f}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a16;--card:#172620;--ink:#e6efea;--mute:#98aea4;--line:#2a3f36;--brand:#58c49c;--on:#06231a;--due:#ff8f78}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a16;--card:#172620;--ink:#e6efea;--mute:#98aea4;--line:#2a3f36;--brand:#58c49c;--on:#06231a;--due:#ff8f78}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{margin:0;font:700 26px Georgia,serif}
+h2{font:700 19px Georgia,serif;margin:24px 0 8px}
+p{margin:4px 0;color:var(--mute)}
+input,button,a.btn{font:inherit;border-radius:8px;border:1px solid var(--line);padding:10px 12px;background:var(--card);color:var(--ink);min-width:0}
+button,a.btn{cursor:pointer;text-decoration:none;font-weight:600}
+.primary{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.sum{display:grid;grid-template-columns:1fr 1fr;border-block:3px double var(--brand);margin:16px 0;padding:12px 0;gap:12px}
+.sum b{display:block;font:700 28px Georgia,serif;overflow-wrap:anywhere}
+.due{color:var(--due)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form button{grid-column:1/-1}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{flex:1}
+ul{list-style:none;padding:0;margin:8px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+li{padding:12px;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+.row{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts>*{font-size:14px;padding:6px 10px}
+header{background:linear-gradient(135deg,#0b4633,#14795a);color:#fff;border-radius:16px;padding:20px}
+header p{color:#d5efe4}
+header label{display:inline-block;margin-top:8px}
+header input{margin-left:8px;background:#fff;color:#14261f;color-scheme:light}
+.sum{border:0;grid-template-columns:repeat(3,1fr);gap:8px;padding:0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.sum b{font-size:20px}
+progress{width:100%;height:10px;accent-color:var(--brand)}
+form,.wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+ul{border-radius:12px}
+footer{text-align:center;margin:28px 0 12px;padding-top:16px;border-top:3px double var(--brand);font:700 17px Georgia,serif}
+:root{--bg:#f3f4fb;--card:#fff;--ink:#171a36;--mute:#646a88;--line:#e3e5f2;--brand:#4338ca;--on:#fff;--due:#c2302e;--ok:#0b7a53}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1020;--card:#191c33;--ink:#eceefc;--mute:#a1a7c8;--line:#2b2f4d;--brand:#a5a0ff;--on:#14123a;--due:#ff8f8a;--ok:#5ed3a4}}
+:root[data-theme="dark"]{--bg:#0e1020;--card:#191c33;--ink:#eceefc;--mute:#a1a7c8;--line:#2b2f4d;--brand:#a5a0ff;--on:#14123a;--due:#ff8f8a;--ok:#5ed3a4}
+body,h1,h2,footer,.sum b{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+main{padding-bottom:96px}
+header{background:linear-gradient(135deg,#312e81,#4f46e5);border-radius:24px;padding:22px;box-shadow:0 12px 28px #4338ca40}
+header p{color:#dedcff}
+.sum{grid-template-columns:1fr 1fr}
+.sum div{border-radius:18px;padding:14px}
+.sum div:first-child{grid-column:1/-1}
+.sum b{font-size:30px;font-weight:800}
+#got{color:var(--ok)}
+form{grid-template-columns:1fr}
+input,button,a.btn{border-radius:12px}
+ul{background:none;border:0}
+li,li:last-child{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px}
+.row{align-items:center}
+.row strong{flex:1}
+.av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--on);font-weight:800}
+.pill{font-size:13px;font-weight:600;border:1px solid;border-radius:99px;padding:3px 10px}
+.ok{color:var(--ok)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:200px;border:0}
+nav [aria-current="page"]{background:var(--brand);color:var(--on)}
+main[data-tab=home]>:is(#ftitle,#form,#stu,.tools,#list),main[data-tab=students]>:is(.sum,.wrap,#ftitle,#form),main[data-tab=add]>:is(.sum,.wrap,#stu,.tools,#list){display:none}
+#notice{display:none;gap:10px}
+#notice input,#notice textarea{width:100%}
+textarea{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:var(--card);color:var(--ink)}
+main[data-tab=notice]>#notice{display:grid}
+main[data-tab=notice]>:is(.sum,.wrap,#ftitle,#form,#stu,.tools,#list){display:none}
+</style>
+</head>
+<body>
+<main data-tab="home">
+<header>
+<h1>📒 FeeRegister</h1>
+<p>Smart fee management for coaching and tuition classes</p>
+<label>Month<input type="month" id="month"></label>
+</header>
+<section class="sum">
+<div><p>Students</p><b id="count">0</b></div>
+<div><p>Collected</p><b id="got">₹0</b></div>
+<div><p>Pending</p><b id="pend" class="due">₹0</b></div>
+</section>
+<div class="wrap"><p id="rate">0% of this month’s fees collected</p><progress id="bar" max="100" value="0" aria-label="Fees collected"></progress></div>
+<h2 id="ftitle">Add a student</h2>
+<form id="form">
+<input id="name" placeholder="Student name" aria-label="Student name" required>
+<input id="phone" placeholder="Parent’s mobile (10 digits)" aria-label="Parent’s mobile" inputmode="numeric" pattern="[0-9]{10}" required>
+<input id="batch" placeholder="Batch, e.g. Class 10" aria-label="Batch">
+<input id="fee" type="number" min="1" placeholder="Monthly fee (₹)" aria-label="Monthly fee" required>
+<label style="grid-column:1/-1">Fees due from (leave empty for selected month)<br><input type="month" id="from"></label>
+<button class="primary" id="save">Add student</button>
+</form>
+<h2 id="stu">Students</h2>
+<div class="tools"><input id="q" placeholder="Search name or batch" aria-label="Search"><button id="only" aria-pressed="false">Show pending only</button></div>
+<ul id="list"></ul>
+<p id="note">Your records are saved only in this browser on this device.</p>
+<section id="notice">
+<h2>Holiday notice</h2>
+<label>Holiday date<input type="date" id="hdate"></label>
+<label>Reason (in English)<input id="reason" placeholder="e.g. Christmas"></label>
+<label>Message (you can edit it)<textarea id="msg" rows="6"></textarea></label>
+<a class="btn primary" id="share" target="_blank" rel="noopener">Share on WhatsApp</a>
+<h2>Send to each parent</h2>
+<div id="plist" style="display:grid;gap:8px"></div>
+</section>
+<footer>Made By Aashu</footer>
+</main>
+<nav><button data-go="home">🏠 Home</button><button data-go="students">👥 Students</button><button data-go="add">➕ Add</button><button data-go="notice">📢 Notice</button></nav>
+<script>
+const $=id=>document.getElementById(id), KEY='feeregister';
+let students=[], editing=null, pendingOnly=false;
+try{students=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const d=new Date();
+$('month').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+function store(){
+  try{localStorage.setItem(KEY,JSON.stringify(students))}
+  catch(e){$('note').textContent='Could not save on this device. Records will be lost when you close the page.'}
+  render();
+}
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+function dues(s,m){
+  const out=[];let [y,n]=s.from.split('-').map(Number);
+  for(let k=s.from;k<=m;){
+    if(!(k in s.paid))out.push(k);
+    if(++n>12){n=1;y++}
+    k=y+'-'+String(n).padStart(2,'0');
+  }
+  return out;
+}
+const label=k=>new Date(k+'-01T00:00').toLocaleString('en-IN',{month:'short',year:'numeric'});
+function render(){
+  const m=$('month').value, q=$('q').value.toLowerCase();
+  let got=0,pend=0;
+  students.forEach(s=>{if(m in s.paid)got+=s.paid[m];pend+=s.fee*dues(s,m).length});
+  $('got').textContent=rs(got);$('pend').textContent=rs(pend);
+  const pct=got+pend?Math.round(got*100/(got+pend)):0;
+  $('count').textContent=students.length;$('bar').value=pct;$('rate').textContent=pct+'% of this month’s fees collected';
+  const rows=students.filter(s=>(s.name+' '+s.batch).toLowerCase().includes(q)&&(!pendingOnly||dues(s,m).length));
+  $('list').replaceChildren(...rows.map(s=>{
+    const li=el('li'),top=el('div','','row'),acts=el('div','','acts'),due=dues(s,m),paid=!due.length&&m in s.paid,joined=m>=s.from;
+    top.append(el('strong',s.name+(s.batch?' ('+s.batch+')':'')),el('span',paid?'Paid '+rs(s.paid[m]):joined?'Due '+rs(s.fee*due.length)+(due.length>1?' ('+due.length+' months)':''):'Not joined yet','pill '+(paid?'ok':joined?'due':'')));
+    top.prepend(el('span',s.name.charAt(0).toUpperCase(),'av'));
+    if(paid)acts.append(btn('Undo payment',()=>{delete s.paid[m];store()}));
+    else if(joined){
+      const a=el('a','Send WhatsApp reminder','btn');
+      const month=due.map(label).join(', ');
+      a.href='https://wa.me/91'+s.phone+'?text='+encodeURIComponent(`Dear Parent, the fee of ${rs(s.fee*due.length)} for ${s.name} for ${month} is pending. Kindly pay at your earliest convenience. Thank you.`);
+      a.target='_blank';a.rel='noopener';
+      acts.append(btn('Mark '+label(due[0])+' paid',()=>{s.paid[due[0]]=s.fee;store()},'primary'),a);
+    }
+    acts.append(btn('Edit',()=>{
+      editing=s;['name','phone','batch','fee','from'].forEach(k=>$(k).value=s[k]);
+      $('ftitle').textContent='Edit student';$('save').textContent='Save changes';show('add');
+    }));
+    const del=btn('Delete',()=>{
+      if(del.dataset.sure){students=students.filter(x=>x!==s);if(editing===s)reset();store()}
+      else{del.dataset.sure=1;del.textContent='Tap again to delete'}
+    });
+    acts.append(del);li.append(top,acts);return li;
+  }));
+  if(!rows.length)$('list').append(el('li',students.length?'No students match this view.':'No students yet. Add your first student above.'));
+  if(!students.length)$('list').firstChild.append(' ',btn('Load demo students',()=>{
+    students=[['Riya Sharma','Class 10',1500],['Aman Verma','Class 12',2000],['Neha Gupta','Class 9',1200]].map(([name,batch,fee],i)=>({name,batch,fee,phone:'0000000000',from:i===2?(d.getFullYear()-(d.getMonth()<2))+'-'+String((d.getMonth()+10)%12+1).padStart(2,'0'):m,paid:i?{}:{[m]:fee}}));
+    store();
+  }));
+}
+function reset(){editing=null;$('form').reset();$('ftitle').textContent='Add a student';$('save').textContent='Add student'}
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const data={name:$('name').value.trim(),phone:$('phone').value,batch:$('batch').value.trim(),fee:Number($('fee').value)};
+  const from=$('from').value;if(from)data.from=from;
+  if(editing)Object.assign(editing,data);else students.push({from:$('month').value,...data,paid:{}});
+  reset();show('students');store();
+};
+$('month').onchange=$('q').oninput=render;
+$('only').onclick=()=>{pendingOnly=!pendingOnly;$('only').textContent=pendingOnly?'Show all students':'Show pending only';$('only').setAttribute('aria-pressed',pendingOnly);render()};
+function show(t){
+  document.querySelector('main').dataset.tab=t;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===t?'page':'false'));
+  scrollTo(0,0);
+  if(t==='notice')link();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.go));
+function link(){
+  const text=encodeURIComponent($('msg').value);
+  $('share').href='https://wa.me/?text='+text;
+  $('plist').replaceChildren(...students.map(s=>{
+    const a=el('a','Send to '+s.name+'’s parent','btn');
+    a.href='https://wa.me/91'+s.phone+'?text='+text;a.target='_blank';a.rel='noopener';
+    a.onclick=()=>a.textContent='✓ Opened for '+s.name;
+    return a;
+  }));
+  if(!students.length)$('plist').textContent='Add students to see them here.';
+}
+function notice(){
+  const v=$('hdate').value, why=$('reason').value.trim();
+  const day=v?new Date(v+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'[date]';
+  $('msg').value=`Dear Parents,\n\nPlease note that the coaching class will remain closed on ${day}${why?' on account of '+why:''}.\n\nThank you.`;
+  link();
+}
+$('hdate').onchange=$('reason').oninput=notice;
+$('msg').oninput=link;
+notice();
+show(students.length?'home':'students');
+render();
+</script>
+</body>
+</html>
